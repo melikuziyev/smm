@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SMM Senior Quiz Pro</title>
+  <style>
+    :root{
+      --bg-1:#07111f;
+      --bg-2:#0b162b;
+      --bg-3:#101f3d;
+      --card:rgba(255,255,255,.08);
+      --stroke:rgba(255,255,255,.14);
+      --text:#f5f7fb;
+      --muted:#9db0d0;
+      --accent:#7c5cff;
+      --accent-2:#23d5ab;
+      --danger:#ff5f7a;
+      --warning:#ffb84d;
+      --success:#20d48a;
+      --shadow:0 20px 80px rgba(0,0,0,.45);
+      --radius:26px;
+      --blur:18px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{
+      margin:0;
+      padding:0;
+      height:100%;
+      font-family:Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(124,92,255,.18), transparent 24%),
+        radial-gradient(circle at 80% 15%, rgba(35,213,171,.10), transparent 22%),
+        radial-gradient(circle at 75% 85%, rgba(255,95,122,.10), transparent 22%),
+        linear-gradient(135deg, var(--bg-1), var(--bg-2) 45%, var(--bg-3));
+      color:var(--text);
+      overflow:hidden;
+    }
+
+    canvas#particles{
+      position:fixed;
+      inset:0;
+      width:100%;
+      height:100%;
+      z-index:0;
+      opacity:.8;
+    }
+
+    .noise{
+      position:fixed;
+      inset:0;
+      z-index:1;
+      pointer-events:none;
+      opacity:.04;
+      background-image:
+        radial-gradient(circle at 25% 25%, #fff 0 1px, transparent 1.5px),
+        radial-gradient(circle at 75% 75%, #fff 0 1px, transparent 1.5px);
+      background-size:32px 32px, 26px 26px;
+      mix-blend-mode:overlay;
+    }
+
+    .app{
+      position:relative;
+      z-index:2;
+      height:100%;
+      display:grid;
+      place-items:center;
+      padding:24px;
+    }
+
+    .shell{
+      width:min(1100px, 100%);
+      height:min(760px, calc(100vh - 48px));
+      display:grid;
+      grid-template-columns: 320px 1fr;
+      gap:18px;
+    }
+
+    .panel,
+    .stage{
+      background:var(--card);
+      border:1px solid var(--stroke);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      backdrop-filter:blur(var(--blur));
+      -webkit-backdrop-filter:blur(var(--blur));
+    }
+
+    .panel{
+      padding:22px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .panel::before,
+    .stage::before{
+      content:"";
+      position:absolute;
+      inset:-1px;
+      border-radius:inherit;
+      background:linear-gradient(135deg, rgba(255,255,255,.18), rgba(255,255,255,0), rgba(124,92,255,.16));
+      opacity:.35;
+      pointer-events:none;
+      mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      mask-composite:exclude;
+      -webkit-mask-composite:xor;
+      padding:1px;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      margin-bottom:20px;
+    }
+
+    .brand-badge{
+      width:50px;
+      height:50px;
+      border-radius:16px;
+      background:linear-gradient(135deg, var(--accent), var(--accent-2));
+      display:grid;
+      place-items:center;
+      font-weight:900;
+      color:white;
+      box-shadow:0 10px 40px rgba(124,92,255,.35);
+    }
+
+    .brand h1{
+      margin:0;
+      font-size:20px;
+      line-height:1.1;
+      letter-spacing:.2px;
+    }
+
+    .brand p{
+      margin:4px 0 0;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    .ring-wrap{
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      margin:12px 0 18px;
+    }
+
+    .ring{
+      width:180px;
+      height:180px;
+      position:relative;
+      display:grid;
+      place-items:center;
+    }
+
+    .ring svg{
+      position:absolute;
+      inset:0;
+      transform:rotate(-90deg);
+    }
+
+    .ring .center{
+      width:128px;
+      height:128px;
+      border-radius:50%;
+      background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.08);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      box-shadow:inset 0 0 30px rgba(255,255,255,.04);
+    }
+
+    .ring .center .big{
+      font-size:34px;
+      font-weight:900;
+      letter-spacing:.5px;
+    }
+
+    .ring .center .small{
+      font-size:12px;
+      color:var(--muted);
+      margin-top:4px;
+    }
+
+    .meta{
+      display:grid;
+      gap:12px;
+    }
+
+    .meta-card{
+      background:rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.06);
+      border-radius:18px;
+      padding:14px 16px;
+    }
+
+    .meta-card .label{
+      font-size:12px;
+      color:var(--muted);
+      margin-bottom:6px;
+    }
+
+    .meta-card .value{
+      font-weight:800;
+      font-size:17px;
+    }
+
+    .keys{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin-top:8px;
+    }
+
+    .key{
+      padding:8px 10px;
+      border-radius:12px;
+      background:rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.08);
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    .stage{
+      position:relative;
+      overflow:hidden;
+      padding:26px;
+      display:flex;
+      flex-direction:column;
+    }
+
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:14px;
+      margin-bottom:18px;
+    }
+
+    .topbar-left{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      min-width:0;
+    }
+
+    .eyebrow{
+      font-size:12px;
+      color:var(--accent-2);
+      letter-spacing:1.6px;
+      text-transform:uppercase;
+      font-weight:700;
+    }
+
+    .title{
+      font-size:28px;
+      font-weight:900;
+      line-height:1.1;
+      margin:0;
+    }
+
+    .subtitle{
+      color:var(--muted);
+      font-size:14px;
+    }
+
+    .status-pills{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+
+    .pill{
+      padding:10px 14px;
+      border-radius:999px;
+      font-size:13px;
+      background:rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.08);
+      color:#dce7ff;
+      white-space:nowrap;
+    }
+
+    .progress-track{
+      height:10px;
+      border-radius:999px;
+      background:rgba(255,255,255,.08);
+      overflow:hidden;
+      border:1px solid rgba(255,255,255,.06);
+      margin-bottom:20px;
+    }
+
+    .progress-fill{
+      height:100%;
+      width:0%;
+      background:linear-gradient(90deg, var(--accent), var(--accent-2));
+      border-radius:999px;
+      transition:width .45s cubic-bezier(.2,.8,.2,1);
+      box-shadow:0 0 30px rgba(124,92,255,.35);
+    }
+
+    .screen{
+      position:relative;
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      min-height:0;
+    }
+
+    .view{
+      position:absolute;
+      inset:0;
+      display:none;
+      flex-direction:column;
+      opacity:0;
+      transform:translateY(16px) scale(.985);
+      transition:opacity .45s ease, transform .45s ease;
+    }
+
+    .view.active{
+      display:flex;
+    }
+
+    .view.show{
+      opacity:1;
+      transform:translateY(0) scale(1);
+    }
+
+    .hero{
+      display:grid;
+      grid-template-columns:1.15fr .85fr;
+      gap:18px;
+      height:100%;
+    }
+
+    .hero-card,
+    .hero-side,
+    .question-card,
+    .results-card{
+      background:rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:24px;
+      padding:22px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .hero-card::after,
+    .question-card::after,
+    .results-card::after{
+      content:"";
+      position:absolute;
+      right:-40px;
+      top:-40px;
+      width:160px;
+      height:160px;
+      background:radial-gradient(circle, rgba(124,92,255,.28), transparent 65%);
+      pointer-events:none;
+    }
+
+    .hero-card h2{
+      margin:6px 0 14px;
+      font-size:42px;
+      line-height:1.02;
+      max-width:520px;
+    }
+
+    .hero-card p{
+      color:var(--muted);
+      font-size:15px;
+      line-height:1.7;
+      max-width:620px;
+    }
+
+    .hero-stats{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:12px;
+      margin-top:20px;
+    }
+
+    .hero-stat{
+      padding:14px;
+      border-radius:18px;
+      background:rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.06);
+    }
+
+    .hero-stat .n{
+      font-size:22px;
+      font-weight:900;
+    }
+
+    .hero-stat .t{
+      font-size:12px;
+      color:var(--muted);
+      margin-top:4px;
+    }
+
+    .hero-side{
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+    }
+
+    .side-list{
+      display:grid;
+      gap:12px;
+    }
+
+    .side-item{
+      padding:14px;
+      border-radius:18px;
+      background:rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.06);
+      color:#d9e2f5;
+      font-size:14px;
+      line-height:1.55;
+    }
+
+    .cta-row{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-top:22px;
+    }
+
+    .btn{
+      appearance:none;
+      border:none;
+      outline:none;
+      cursor:pointer;
+      padding:14px 18px;
+      border-radius:16px;
+      font-weight:800;
+      font-size:15px;
+      letter-spacing:.2px;
+      transition:transform .18s ease, box-shadow .18s ease, background .18s ease, opacity .18s ease;
+      user-select:none;
+    }
+
+    .btn:active{
+      transform:translateY(1px) scale(.99);
+    }
+
+    .btn-primary{
+      color:white;
+      background:linear-gradient(135deg, var(--accent), #5f85ff 55%, var(--accent-2));
+      box-shadow:0 12px 34px rgba(124,92,255,.28);
+    }
+
+    .btn-primary:hover{
+      transform:translateY(-2px);
+      box-shadow:0 16px 42px rgba(124,92,255,.35);
+    }
+
+    .btn-ghost{
+      color:#e5edff;
+      background:rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.08);
+    }
+
+    .btn-ghost:hover{
+      background:rgba(255,255,255,.08);
+      transform:translateY(-2px);
+    }
+
+    .question-card{
+      display:flex;
+      flex-direction:column;
+      height:100%;
+    }
+
+    .question-head{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      align-items:flex-start;
+      margin-bottom:18px;
+    }
+
+    .question-index{
+      font-size:13px;
+      color:var(--accent-2);
+      text-transform:uppercase;
+      letter-spacing:1.2px;
+      font-weight:800;
+    }
+
+    .question-text{
+      font-size:34px;
+      font-weight:900;
+      line-height:1.2;
+      margin:8px 0 0;
+      max-width:760px;
+    }
+
+    .timer{
+      min-width:88px;
+      padding:12px 14px;
+      text-align:center;
+      border-radius:18px;
+      background:rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.08);
+      font-weight:900;
+      font-size:26px;
+    }
+
+    .timer-label{
+      display:block;
+      font-size:11px;
+      color:var(--muted);
+      font-weight:600;
+      margin-top:3px;
+      letter-spacing:1px;
+      text-transform:uppercase;
+    }
+
+    .options{
+      display:grid;
+      gap:14px;
+      margin-top:8px;
+      flex:1;
+    }
+
+    .option{
+      position:relative;
+      width:100%;
+      text-align:left;
+      padding:18px 18px 18px 66px;
+      border-radius:22px;
+      border:1px solid rgba(255,255,255,.08);
+      background:rgba(255,255,255,.04);
+      color:var(--text);
+      font-size:16px;
+      font-weight:600;
+      line-height:1.5;
+      cursor:pointer;
+      transition:
+        transform .18s ease,
+        background .18s ease,
+        border-color .18s ease,
+        box-shadow .18s ease;
+    }
+
+    .option:hover{
+      transform:translateY(-2px);
+      background:rgba(255,255,255,.07);
+      border-color:rgba(255,255,255,.16);
+      box-shadow:0 12px 28px rgba(0,0,0,.18);
+    }
+
+    .option.selected{
+      border-color:rgba(124,92,255,.6);
+      background:rgba(124,92,255,.16);
+      box-shadow:0 0 0 4px rgba(124,92,255,.12);
+    }
+
+    .option.correct{
+      border-color:rgba(32,212,138,.8);
+      background:rgba(32,212,138,.18);
+      box-shadow:0 0 0 4px rgba(32,212,138,.12);
+    }
+
+    .option.wrong{
+      border-color:rgba(255,95,122,.8);
+      background:rgba(255,95,122,.16);
+      box-shadow:0 0 0 4px rgba(255,95,122,.12);
+    }
+
+    .option-letter{
+      position:absolute;
+      left:16px;
+      top:50%;
+      transform:translateY(-50%);
+      width:36px;
+      height:36px;
+      border-radius:12px;
+      display:grid;
+      place-items:center;
+      background:rgba(255,255,255,.08);
+      color:#eaf1ff;
+      font-weight:900;
+      border:1px solid rgba(255,255,255,.08);
+    }
+
+    .footer-actions{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:14px;
+      margin-top:18px;
+      flex-wrap:wrap;
+    }
+
+    .feedback{
+      min-height:28px;
+      color:var(--muted);
+      font-size:14px;
+      font-weight:700;
+    }
+
+    .feedback.good{ color:var(--success); }
+    .feedback.bad{ color:var(--danger); }
+
+    .results-grid{
+      display:grid;
+      grid-template-columns:1.1fr .9fr;
+      gap:18px;
+      height:100%;
+    }
+
+    .result-score{
+      display:flex;
+      align-items:center;
+      gap:18px;
+      flex-wrap:wrap;
+      margin-bottom:18px;
+    }
+
+    .score-big{
+      font-size:72px;
+      font-weight:900;
+      line-height:1;
+      background:linear-gradient(135deg, #fff, #b2d4ff 45%, #8ff5d0);
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
+    }
+
+    .result-badge{
+      padding:12px 16px;
+      border-radius:16px;
+      font-weight:900;
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      background:rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.08);
+    }
+
+    .result-text{
+      color:var(--muted);
+      line-height:1.7;
+      max-width:620px;
+      font-size:15px;
+    }
+
+    .mini-stats{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:12px;
+      margin-top:18px;
+    }
+
+    .mini-stat{
+      padding:14px;
+      border-radius:18px;
+      background:rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.06);
+    }
+
+    .mini-stat .k{
+      color:var(--muted);
+      font-size:12px;
+    }
+
+    .mini-stat .v{
+      margin-top:8px;
+      font-size:22px;
+      font-weight:900;
+    }
+
+    .review-list{
+      display:grid;
+      gap:10px;
+      max-height:100%;
+      overflow:auto;
+      padding-right:4px;
+    }
+
+    .review-item{
+      padding:14px 16px;
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,.06);
+      background:rgba(255,255,255,.04);
+      display:flex;
+      align-items:flex-start;
+      gap:12px;
+    }
+
+    .review-dot{
+      width:14px;
+      height:14px;
+      border-radius:50%;
+      margin-top:4px;
+      flex:none;
+    }
+
+    .review-item.good .review-dot{ background:var(--success); }
+    .review-item.bad .review-dot{ background:var(--danger); }
+
+    .review-q{
+      font-size:13px;
+      color:#edf3ff;
+      line-height:1.45;
+      font-weight:700;
+    }
+
+    .review-a{
+      font-size:12px;
+      color:var(--muted);
+      margin-top:4px;
+      line-height:1.45;
+    }
+
+    .toggle-row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .small-note{
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.6;
+    }
+
+    .floating-glow{
+      position:absolute;
+      width:260px;
+      height:260px;
+      border-radius:50%;
+      background:radial-gradient(circle, rgba(124,92,255,.22), transparent 62%);
+      filter:blur(14px);
+      top:-90px;
+      right:-70px;
+      pointer-events:none;
+      animation:floatGlow 6s ease-in-out infinite;
+    }
+
+    @keyframes floatGlow{
+      0%,100%{ transform:translateY(0) translateX(0) }
+      50%{ transform:translateY(14px) translateX(-10px) }
+    }
+
+    @media (max-width: 980px){
+      .shell{
+        grid-template-columns:1fr;
+        height:auto;
+      }
+      .panel{
+        order:2;
+      }
+      .stage{
+        min-height:720px;
+      }
+      .hero,
+      .results-grid{
+        grid-template-columns:1fr;
+      }
+    }
+
+    @media (max-width: 640px){
+      .app{ padding:12px }
+      .stage,.panel{ border-radius:22px }
+      .stage{ padding:16px }
+      .panel{ padding:16px }
+      .title{ font-size:22px }
+      .hero-card h2{ font-size:30px }
+      .question-text{ font-size:24px }
+      .timer{ font-size:20px; min-width:74px }
+      .hero-stats,
+      .mini-stats{ grid-template-columns:1fr }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="particles"></canvas>
+  <div class="noise"></div>
+
+  <div class="app">
+    <div class="shell">
+      <aside class="panel">
+        <div>
+          <div class="floating-glow"></div>
+
+          <div class="brand">
+            <div class="brand-badge">S+</div>
+            <div>
+              <h1>SMM Senior Quiz Pro</h1>
+              <p>Interactive assessment system</p>
+            </div>
+          </div>
+
+          <div class="ring-wrap">
+            <div class="ring">
+              <svg width="180" height="180" viewBox="0 0 180 180" aria-hidden="true">
+                <circle cx="90" cy="90" r="76" stroke="rgba(255,255,255,.08)" stroke-width="12" fill="none"></circle>
+                <circle id="ringProgress" cx="90" cy="90" r="76" stroke="url(#grad)" stroke-width="12" stroke-linecap="round" fill="none" stroke-dasharray="477.52" stroke-dashoffset="477.52"></circle>
+                <defs>
+                  <linearGradient id="grad" x1="0" x2="1">
+                    <stop offset="0%" stop-color="#7c5cff"></stop>
+                    <stop offset="100%" stop-color="#23d5ab"></stop>
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div class="center">
+                <div class="big" id="ringValue">0%</div>
+                <div class="small">Tugallanish</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="meta">
+            <div class="meta-card">
+              <div class="label">Holat</div>
+              <div class="value" id="liveStatus">Boshlashga tayyor</div>
+            </div>
+
+            <div class="meta-card">
+              <div class="label">Best score</div>
+              <div class="value" id="bestScore">0 / 0</div>
+            </div>
+
+            <div class="meta-card">
+              <div class="label">Shortcuts</div>
+              <div class="keys">
+                <div class="key">1 2 3 4 tanlash</div>
+                <div class="key">Enter keyingi</div>
+                <div class="key">R restart</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="small-note">
+          Bu UI frontend showcase darajasida yozilgan: state management, transitions,
+          feedback, audio engine, shuffle logic, local persistence va responsive layout bor.
+        </div>
+      </aside>
+
+      <main class="stage">
+        <div class="topbar">
+          <div class="topbar-left">
+            <div class="eyebrow">Premium Assessment Experience</div>
+            <h2 class="title">Senior darajadagi SMM quiz platforma</h2>
+            <div class="subtitle">Strategiya, kontent, targeting, analitika va real fikrlashni tekshiradi.</div>
+          </div>
+          <div class="status-pills">
+            <div class="pill" id="questionPill">Savol: 0/0</div>
+            <div class="pill" id="scorePill">Ball: 0</div>
+            <div class="pill" id="accuracyPill">Aniqlik: 0%</div>
+          </div>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="screen">
+          <section class="view active" id="introView">
+            <div class="hero">
+              <div class="hero-card">
+                <div class="eyebrow">Launch Mode</div>
+                <h2>Backendchilar ham ko‘rib “bu zo‘r chiqibdi” deydigan quiz UI</h2>
+                <p>
+                  Bu test oddiy checkbox emas. Har bir savol randomlashadi, variantlar aralashadi,
+                  foydalanuvchi real feedback oladi, tugagach analytics panel chiqadi va eng yaxshi
+                  natija saqlanadi.
+                </p>
+
+                <div class="hero-stats">
+                  <div class="hero-stat">
+                    <div class="n" id="introQuestions">0</div>
+                    <div class="t">Savollar</div>
+                  </div>
+                  <div class="hero-stat">
+                    <div class="n">15s</div>
+                    <div class="t">Har savol timer</div>
+                  </div>
+                  <div class="hero-stat">
+                    <div class="n">FX</div>
+                    <div class="t">Audio interaction</div>
+                  </div>
+                </div>
+
+                <div class="cta-row">
+                  <button class="btn btn-primary" id="startBtn">Testni boshlash</button>
+                  <button class="btn btn-ghost" id="toggleSoundBtn">Sound: ON</button>
+                </div>
+              </div>
+
+              <div class="hero-side">
+                <div class="side-list">
+                  <div class="side-item">Random savollar va variantlar — har urinishda boshqa flow.</div>
+                  <div class="side-item">Click, hover, correct, wrong, finish uchun alohida sound engine.</div>
+                  <div class="side-item">Glassmorphism + particle background + animated transitions.</div>
+                  <div class="side-item">Natijada senior / middle / junior daraja bahosi chiqadi.</div>
+                </div>
+
+                <div class="toggle-row">
+                  <button class="btn btn-ghost" id="previewBtn">Demo animatsiya</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="view" id="quizView">
+            <div class="question-card">
+              <div class="question-head">
+                <div>
+                  <div class="question-index" id="questionIndex">Savol 1</div>
+                  <div class="question-text" id="questionText"></div>
+                </div>
+                <div class="timer">
+                  <span id="timerValue">15</span>
+                  <span class="timer-label">sec</span>
+                </div>
+              </div>
+
+              <div class="options" id="options"></div>
+
+              <div class="footer-actions">
+                <div class="feedback" id="feedback">Variantni tanlang.</div>
+                <div class="cta-row" style="margin-top:0;">
+                  <button class="btn btn-ghost" id="skipBtn">Skip</button>
+                  <button class="btn btn-primary" id="nextBtn">Keyingi</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="view" id="resultView">
+            <div class="results-grid">
+              <div class="results-card">
+                <div class="eyebrow">Natija</div>
+                <div class="result-score">
+                  <div class="score-big" id="finalPercent">0%</div>
+                  <div class="result-badge" id="finalBadge">Daraja</div>
+                </div>
+
+                <div class="result-text" id="resultText"></div>
+
+                <div class="mini-stats">
+                  <div class="mini-stat">
+                    <div class="k">To‘g‘ri</div>
+                    <div class="v" id="correctCount">0</div>
+                  </div>
+                  <div class="mini-stat">
+                    <div class="k">Noto‘g‘ri</div>
+                    <div class="v" id="wrongCount">0</div>
+                  </div>
+                  <div class="mini-stat">
+                    <div class="k">Best score</div>
+                    <div class="v" id="bestScoreResult">0%</div>
+                  </div>
+                </div>
+
+                <div class="cta-row">
+                  <button class="btn btn-primary" id="restartBtn">Qayta boshlash</button>
+                  <button class="btn btn-ghost" id="backHomeBtn">Bosh sahifa</button>
+                </div>
+              </div>
+
+              <div class="results-card">
+                <div class="eyebrow">Review</div>
+                <div class="review-list" id="reviewList"></div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const rawQuestions = [
+      {
+        question: "Reach yuqori, lekin DM va lead deyarli yo‘q. Eng to‘g‘ri yechim qaysi?",
+        options: [
+          "Hashtaglar sonini oshirish",
+          "CTA, offer va funnelni qayta qurish",
+          "Faqat postlar sonini ikki baravar ko‘paytirish",
+          "Profil ranglarini almashtirish"
+        ],
+        answer: 1
+      },
+      {
+        question: "500k view olgan video 0 ta sotuv berdi, 12k view olgan video esa 18 ta lead berdi. Eng professional xulosa qaysi?",
+        options: [
+          "Har doim ko‘p view olgan video kuchliroq",
+          "Reach muhim emas, faqat sotuvga qaraladi",
+          "Conversion intent va audience quality view sonidan muhimroq bo‘lishi mumkin",
+          "12k view video albatta trend bo‘lmagan"
+        ],
+        answer: 2
+      },
+      {
+        question: "Yangi brend bilan ishlashda birinchi strategik xato qaysi?",
+        options: [
+          "Audience researchsiz targetni ishga tushirish",
+          "Brend ranglarini uzoq tanlash",
+          "Post dizaynini bir necha marta o‘zgartirish",
+          "Story uchun alohida template qilmaslik"
+        ],
+        answer: 0
+      },
+      {
+        question: "Positioning noto‘g‘ri qurilgan bo‘lsa, eng real oqibat qaysi?",
+        options: [
+          "CPM avtomatik tushadi",
+          "Noto‘g‘ri audience jalb bo‘ladi va lead sifati yomonlashadi",
+          "Story view tez oshadi",
+          "ER doim ko‘tariladi"
+        ],
+        answer: 1
+      },
+      {
+        question: "Kontent strategiyasining eng muhim negizi nima?",
+        options: [
+          "Har kuni trend qilish",
+          "Faqat premium dizayn",
+          "Auditoriya pain point va xulqini tushunish",
+          "Faqat long caption yozish"
+        ],
+        answer: 2
+      },
+      {
+        question: "Qaysi segment eng issiq auditoriya hisoblanadi?",
+        options: [
+          "Sahifani bir marta ko‘rganlar",
+          "Reelsni 3 soniya ko‘rgan random userlar",
+          "Savatga qo‘shgan yoki narx so‘rab yozganlar",
+          "Geolokatsiya bo‘yicha tanlangan yangi userlar"
+        ],
+        answer: 2
+      },
+      {
+        question: "Audience overlap kuchayib ketganda ko‘p uchraydigan muammo nima?",
+        options: [
+          "Reklama setlari bir-birini yeydi va xarajat samarasizlashadi",
+          "Har doim CTR oshadi",
+          "Landing page tezlashadi",
+          "Brend vizuali kuchayadi"
+        ],
+        answer: 0
+      },
+      {
+        question: "Psixografik segmentatsiya nimani anglatadi?",
+        options: [
+          "Faqat yosh va jins",
+          "Faqat shaharga qarab ajratish",
+          "Qiziqish, qadriyat, hayot tarzi va mindset bo‘yicha ajratish",
+          "Faqat daromad darajasi"
+        ],
+        answer: 2
+      },
+      {
+        question: "CTR past bo‘lsa, birinchi navbatda qaysi element ko‘proq gumon ostiga olinadi?",
+        options: [
+          "Creative hook va first-frame",
+          "Faqat caption uzunligi",
+          "Commentlar soni",
+          "Username"
+        ],
+        answer: 0
+      },
+      {
+        question: "CPM keskin oshib ketishining eng real sabablaridan biri qaysi?",
+        options: [
+          "Audio trend bo‘lmagan",
+          "Audience juda tor yoki noto‘g‘ri tuzilgan",
+          "Postda emoji kam ishlatilgan",
+          "Bio matni qisqa bo‘lgan"
+        ],
+        answer: 1
+      },
+      {
+        question: "Qaysi kontent turi trust qurishda kuchliroq ishlaydi?",
+        options: [
+          "Memelar seriyasi",
+          "Case, review, proof va result-based content",
+          "Faqat viral montage",
+          "Faqat giveaway"
+        ],
+        answer: 1
+      },
+      {
+        question: "Retention pasayib ketgan bo‘lsa, eng katta ehtimoliy sabab qaysi?",
+        options: [
+          "Hook zaif va birinchi soniyalar yetarli darajada ushlab qolmayapti",
+          "Logo juda kichik",
+          "Hashtag yetmayapti",
+          "Captionda CTA yo‘q"
+        ],
+        answer: 0
+      },
+      {
+        question: "A/B testda eng katta metodik xato nima?",
+        options: [
+          "Ikki xil creative sinash",
+          "Bir vaqtning o‘zida juda ko‘p o‘zgaruvchini almashtirish",
+          "Budgetni teng taqsimlash",
+          "Deadline qo‘yish"
+        ],
+        answer: 1
+      },
+      {
+        question: "Retargeting asosan kimlarga qilinadi?",
+        options: [
+          "Butunlay yangi auditoriyaga",
+          "Interaction qilgan, qiziqish bildirgan yoki saytda harakat qilganlarga",
+          "Faqat boshqa shahardagi odamlarga",
+          "Faqat influencer followlarigagina"
+        ],
+        answer: 1
+      },
+      {
+        question: "Eng kuchli hook qaysi variantga yaqin?",
+        options: [
+          "Salom do‘stlar, bugun sizlarga aytaman...",
+          "Bugun yangi video bilan keldik",
+          "Siz sotuv bermayotgan eng katta xatoni hozir qilayotgan bo‘lishingiz mumkin",
+          "Mana yana bir foydali post"
+        ],
+        answer: 2
+      },
+      {
+        question: "Eng professional SMM mutaxassisni qaysi sifat ko‘proq ajratib turadi?",
+        options: [
+          "Faqat chiroyli dizayn qila olishi",
+          "Trendlarni tez topishi",
+          "Analitika, positioning, content logic va conversion fikrlashi",
+          "Faqat video montaj tezligi"
+        ],
+        answer: 2
+      }
+    ];
+
+    const state = {
+      soundOn: true,
+      quiz: [],
+      currentIndex: 0,
+      selectedIndex: null,
+      locked: false,
+      score: 0,
+      timer: 15,
+      timerId: null,
+      answers: []
+    };
+
+    const els = {
+      introView: document.getElementById("introView"),
+      quizView: document.getElementById("quizView"),
+      resultView: document.getElementById("resultView"),
+      startBtn: document.getElementById("startBtn"),
+      previewBtn: document.getElementById("previewBtn"),
+      toggleSoundBtn: document.getElementById("toggleSoundBtn"),
+      questionText: document.getElementById("questionText"),
+      questionIndex: document.getElementById("questionIndex"),
+      options: document.getElementById("options"),
+      nextBtn: document.getElementById("nextBtn"),
+      skipBtn: document.getElementById("skipBtn"),
+      feedback: document.getElementById("feedback"),
+      timerValue: document.getElementById("timerValue"),
+      progressFill: document.getElementById("progressFill"),
+      questionPill: document.getElementById("questionPill"),
+      scorePill: document.getElementById("scorePill"),
+      accuracyPill: document.getElementById("accuracyPill"),
+      ringProgress: document.getElementById("ringProgress"),
+      ringValue: document.getElementById("ringValue"),
+      liveStatus: document.getElementById("liveStatus"),
+      introQuestions: document.getElementById("introQuestions"),
+      finalPercent: document.getElementById("finalPercent"),
+      finalBadge: document.getElementById("finalBadge"),
+      resultText: document.getElementById("resultText"),
+      correctCount: document.getElementById("correctCount"),
+      wrongCount: document.getElementById("wrongCount"),
+      bestScore: document.getElementById("bestScore"),
+      bestScoreResult: document.getElementById("bestScoreResult"),
+      reviewList: document.getElementById("reviewList"),
+      restartBtn: document.getElementById("restartBtn"),
+      backHomeBtn: document.getElementById("backHomeBtn")
+    };
+
+    function shuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function prepareQuiz() {
+      const shuffledQuestions = shuffle(rawQuestions).map(item => {
+        const optionObjects = item.options.map((text, index) => ({
+          text,
+          isCorrect: index === item.answer
+        }));
+        const shuffledOptions = shuffle(optionObjects);
+        return {
+          question: item.question,
+          options: shuffledOptions,
+          correctIndex: shuffledOptions.findIndex(o => o.isCorrect)
+        };
+      });
+      state.quiz = shuffledQuestions;
+      els.introQuestions.textContent = state.quiz.length;
+    }
+
+    function updateBestScoreUI() {
+      const best = JSON.parse(localStorage.getItem("smm_quiz_best") || '{"score":0,"total":0,"percent":0}');
+      els.bestScore.textContent = `${best.score} / ${best.total}`;
+      els.bestScoreResult.textContent = `${best.percent || 0}%`;
+    }
+
+    function saveBestScore(score, total) {
+      const percent = Math.round((score / total) * 100);
+      const prev = JSON.parse(localStorage.getItem("smm_quiz_best") || '{"score":0,"total":0,"percent":0}');
+      if (percent > (prev.percent || 0)) {
+        localStorage.setItem("smm_quiz_best", JSON.stringify({ score, total, percent }));
+      }
+      updateBestScoreUI();
+    }
+
+    function showView(target) {
+      const views = [els.introView, els.quizView, els.resultView];
+      views.forEach(v => {
+        v.classList.remove("show");
+        v.classList.remove("active");
+      });
+      target.classList.add("active");
+      requestAnimationFrame(() => target.classList.add("show"));
+    }
+
+    function updateTopStats() {
+      const total = state.quiz.length;
+      const answered = state.answers.length;
+      const accuracy = answered ? Math.round((state.score / answered) * 100) : 0;
+      els.questionPill.textContent = `Savol: ${Math.min(state.currentIndex + 1, total)}/${total}`;
+      els.scorePill.textContent = `Ball: ${state.score}`;
+      els.accuracyPill.textContent = `Aniqlik: ${accuracy}%`;
+
+      const progressPercent = total ? Math.round((state.currentIndex / total) * 100) : 0;
+      els.progressFill.style.width = progressPercent + "%";
+      els.ringValue.textContent = progressPercent + "%";
+
+      const circumference = 477.52;
+      const offset = circumference - (progressPercent / 100) * circumference;
+      els.ringProgress.style.strokeDashoffset = offset;
+
+      if (state.currentIndex === 0 && answered === 0) {
+        els.liveStatus.textContent = "Test boshlandi";
+      } else if (state.currentIndex < total) {
+        els.liveStatus.textContent = `Jarayonda: ${answered}/${total}`;
+      } else {
+        els.liveStatus.textContent = "Test yakunlandi";
+      }
+    }
+
+    function startTimer() {
+      clearInterval(state.timerId);
+      state.timer = 15;
+      els.timerValue.textContent = state.timer;
+      state.timerId = setInterval(() => {
+        state.timer--;
+        els.timerValue.textContent = state.timer;
+        if (state.timer <= 5 && state.timer > 0) playTick();
+        if (state.timer <= 0) {
+          clearInterval(state.timerId);
+          if (!state.locked) {
+            revealAnswer(-1, true);
+          }
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      clearInterval(state.timerId);
+    }
+
+    function renderQuestion() {
+      state.selectedIndex = null;
+      state.locked = false;
+      els.feedback.textContent = "Variantni tanlang.";
+      els.feedback.className = "feedback";
+
+      const current = state.quiz[state.currentIndex];
+      els.questionIndex.textContent = `Savol ${state.currentIndex + 1}`;
+      els.questionText.textContent = current.question;
+      els.options.innerHTML = "";
+
+      current.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "option";
+        btn.type = "button";
+        btn.innerHTML = `
+          <span class="option-letter">${String.fromCharCode(65 + i)}</span>
+          <span>${opt.text}</span>
+        `;
+        btn.addEventListener("mouseenter", playHover);
+        btn.addEventListener("click", () => selectOption(i));
+        els.options.appendChild(btn);
+      });
+
+      updateTopStats();
+      startTimer();
+    }
+
+    function selectOption(index) {
+      if (state.locked) return;
+      state.selectedIndex = index;
+      [...els.options.children].forEach((el, i) => {
+        el.classList.toggle("selected", i === index);
+      });
+      els.feedback.textContent = "Javobni tasdiqlash uchun Keyingi ni bosing.";
+      els.feedback.className = "feedback";
+      playSelect();
+    }
+
+    function revealAnswer(chosenIndex, timeout = false) {
+      if (state.locked) return;
+      state.locked = true;
+      stopTimer();
+
+      const current = state.quiz[state.currentIndex];
+      const correctIndex = current.correctIndex;
+      const isCorrect = chosenIndex === correctIndex;
+
+      [...els.options.children].forEach((el, i) => {
+        if (i === correctIndex) el.classList.add("correct");
+        if (chosenIndex !== -1 && i === chosenIndex && i !== correctIndex) el.classList.add("wrong");
+      });
+
+      if (isCorrect) {
+        state.score++;
+        els.feedback.textContent = "To‘g‘ri. Kuchli fikrlash.";
+        els.feedback.className = "feedback good";
+        playCorrect();
+      } else if (timeout) {
+        els.feedback.textContent = "Vaqt tugadi. To‘g‘ri javob ko‘rsatildi.";
+        els.feedback.className = "feedback bad";
+        playWrong();
+      } else {
+        els.feedback.textContent = "Noto‘g‘ri. Tahlil qilishga harakat qil.";
+        els.feedback.className = "feedback bad";
+        playWrong();
+      }
+
+      state.answers.push({
+        question: current.question,
+        chosenIndex,
+        correctIndex,
+        chosenText: chosenIndex >= 0 ? current.options[chosenIndex].text : "Javob berilmagan",
+        correctText: current.options[correctIndex].text,
+        isCorrect
+      });
+
+      updateTopStats();
+    }
+
+    function nextStep() {
+      if (!state.locked) {
+        if (state.selectedIndex === null) {
+          shakeStage();
+          playDeny();
+          els.feedback.textContent = "Avval variant tanla.";
+          els.feedback.className = "feedback bad";
+          return;
+        }
+        revealAnswer(state.selectedIndex, false);
+        return;
+      }
+
+      state.currentIndex++;
+      if (state.currentIndex < state.quiz.length) {
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function skipQuestion() {
+      if (state.locked) return;
+      revealAnswer(-1, true);
+    }
+
+    function finishQuiz() {
+      stopTimer();
+      updateTopStats();
+
+      const total = state.quiz.length;
+      const percent = Math.round((state.score / total) * 100);
+      saveBestScore(state.score, total);
+
+      let level = "";
+      let badgeIcon = "";
+      let text = "";
+
+      if (percent >= 85) {
+        level = "🔥 SENIOR";
+        badgeIcon = "Strategic mind";
+        text = "Senda strategik fikrlash kuchli. Kontentni faqat chiroy emas, natija va conversion nuqtai nazaridan ham ko‘ra olasan.";
+      } else if (percent >= 60) {
+        level = "⚡ MIDDLE+";
+        badgeIcon = "Growth capable";
+        text = "Yaxshi bazang bor. Endi funnel, positioning va deeper analyticsni yanada kuchaytirsang senior tomonga tez chiqasan.";
+      } else {
+        level = "📉 JUNIOR / MIDDLE-";
+        badgeIcon = "Need refinement";
+        text = "Asoslar bor, lekin senior darajaga chiqish uchun strategiya, target logic, audience quality va content psychology ustida ishlash kerak.";
+      }
+
+      els.finalPercent.textContent = percent + "%";
+      els.finalBadge.textContent = `${level} • ${badgeIcon}`;
+      els.resultText.textContent = text;
+      els.correctCount.textContent = state.score;
+      els.wrongCount.textContent = total - state.score;
+
+      els.reviewList.innerHTML = "";
+      state.answers.forEach(item => {
+        const div = document.createElement("div");
+        div.className = `review-item ${item.isCorrect ? "good" : "bad"}`;
+        div.innerHTML = `
+          <div class="review-dot"></div>
+          <div>
+            <div class="review-q">${item.question}</div>
+            <div class="review-a">Sening javobing: ${item.chosenText}</div>
+            ${item.isCorrect ? "" : `<div class="review-a">To‘g‘ri javob: ${item.correctText}</div>`}
+          </div>
+        `;
+        els.reviewList.appendChild(div);
+      });
+
+      playFinish();
+      showView(els.resultView);
+    }
+
+    function restartQuiz(goHome = false) {
+      state.currentIndex = 0;
+      state.selectedIndex = null;
+      state.locked = false;
+      state.score = 0;
+      state.answers = [];
+      prepareQuiz();
+      updateTopStats();
+      if (goHome) {
+        els.liveStatus.textContent = "Boshlashga tayyor";
+        showView(els.introView);
+      } else {
+        showView(els.quizView);
+        renderQuestion();
+      }
+    }
+
+    function shakeStage() {
+      const stage = document.querySelector(".question-card");
+      stage.animate([
+        { transform: "translateX(0)" },
+        { transform: "translateX(-6px)" },
+        { transform: "translateX(6px)" },
+        { transform: "translateX(-4px)" },
+        { transform: "translateX(4px)" },
+        { transform: "translateX(0)" }
+      ], { duration: 320, easing: "ease" });
+    }
+
+    // Audio Engine - Web Audio API
+    let audioCtx = null;
+
+    function ensureAudio() {
+      if (!state.soundOn) return null;
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function tone(freq = 440, duration = 0.08, type = "sine", volume = 0.03, attack = 0.005, release = 0.05, when = 0) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime + when;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(volume, now + attack);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration + release);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + release + 0.02);
+    }
+
+    function playHover() {
+      tone(620, 0.03, "triangle", 0.012);
+    }
+
+    function playSelect() {
+      tone(420, 0.04, "triangle", 0.03);
+      tone(620, 0.05, "triangle", 0.018, 0.005, 0.04, 0.03);
+    }
+
+    function playCorrect() {
+      tone(520, 0.06, "sine", 0.04);
+      tone(680, 0.07, "sine", 0.035, 0.005, 0.06, 0.06);
+      tone(880, 0.08, "sine", 0.03, 0.005, 0.06, 0.12);
+    }
+
+    function playWrong() {
+      tone(300, 0.08, "sawtooth", 0.035);
+      tone(220, 0.12, "sawtooth", 0.025, 0.005, 0.08, 0.05);
+    }
+
+    function playDeny() {
+      tone(250, 0.05, "square", 0.02);
+      tone(210, 0.07, "square", 0.018, 0.005, 0.04, 0.04);
+    }
+
+    function playTick() {
+      tone(900, 0.02, "square", 0.01);
+    }
+
+    function playFinish() {
+      tone(440, 0.07, "sine", 0.03);
+      tone(554, 0.08, "sine", 0.03, 0.005, 0.05, 0.08);
+      tone(660, 0.09, "sine", 0.03, 0.005, 0.06, 0.16);
+      tone(880, 0.12, "sine", 0.025, 0.005, 0.08, 0.24);
+    }
+
+    // Particles
+    const canvas = document.getElementById("particles");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+    let w = 0;
+    let h = 0;
+    let mouse = { x: null, y: null };
+
+    function resizeCanvas() {
+      w = canvas.width = window.innerWidth * devicePixelRatio;
+      h = canvas.height = window.innerHeight * devicePixelRatio;
+      canvas.style.width = window.innerWidth + "px";
+      canvas.style.height = window.innerHeight + "px";
+      ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+      initParticles();
+    }
+
+    function initParticles() {
+      const count = Math.min(90, Math.floor(window.innerWidth / 14));
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        vx: (Math.random() - 0.5) * 0.5,
+        vy: (Math.random() - 0.5) * 0.5,
+        r: Math.random() * 2.2 + 0.8
+      }));
+    }
+
+    function drawParticles() {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.x < 0 || p.x > window.innerWidth) p.vx *= -1;
+        if (p.y < 0 || p.y > window.innerHeight) p.vy *= -1;
+
+        if (mouse.x !== null) {
+          const dx = mouse.x - p.x;
+          const dy = mouse.y - p.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 110) {
+            p.x -= dx * 0.007;
+            p.y -= dy * 0.007;
+          }
+        }
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(183, 208, 255, 0.65)";
+        ctx.fill();
+      }
+
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const a = particles[i];
+          const b = particles[j];
+          const dist = Math.hypot(a.x - b.x, a.y - b.y);
+          if (dist < 120) {
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.strokeStyle = `rgba(130, 170, 255, ${0.14 - dist / 900})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+      }
+
+      requestAnimationFrame(drawParticles);
+    }
+
+    // Events
+    els.startBtn.addEventListener("click", () => {
+      ensureAudio();
+      playSelect();
+      restartQuiz(false);
+    });
+
+    els.previewBtn.addEventListener("click", () => {
+      ensureAudio();
+      playHover();
+      document.querySelector(".hero-card").animate([
+        { transform: "translateY(0) scale(1)" },
+        { transform: "translateY(-6px) scale(1.01)" },
+        { transform: "translateY(0) scale(1)" }
+      ], { duration: 550, easing: "cubic-bezier(.2,.8,.2,1)" });
+    });
+
+    els.toggleSoundBtn.addEventListener("click", () => {
+      state.soundOn = !state.soundOn;
+      els.toggleSoundBtn.textContent = `Sound: ${state.soundOn ? "ON" : "OFF"}`;
+      if (state.soundOn) playSelect();
+    });
+
+    els.nextBtn.addEventListener("click", nextStep);
+    els.skipBtn.addEventListener("click", skipQuestion);
+    els.restartBtn.addEventListener("click", () => restartQuiz(false));
+    els.backHomeBtn.addEventListener("click", () => restartQuiz(true));
+
+    document.addEventListener("keydown", (e) => {
+      if (els.quizView.classList.contains("active")) {
+        if (e.key >= "1" && e.key <= "4") {
+          selectOption(Number(e.key) - 1);
+        }
+        if (e.key === "Enter") {
+          nextStep();
+        }
+      }
+      if (e.key.toLowerCase() === "r") {
+        restartQuiz(false);
+      }
+    });
+
+    window.addEventListener("resize", resizeCanvas);
+    window.addEventListener("mousemove", e => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    });
+    window.addEventListener("mouseleave", () => {
+      mouse.x = null;
+      mouse.y = null;
+    });
+
+    // Init
+    prepareQuiz();
+    updateBestScoreUI();
+    updateTopStats();
+    showView(els.introView);
+    resizeCanvas();
+    drawParticles();
+  </script>
+</body>
+</html>
